@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="labe" width="114" height="114" viewBox="0 0 114 114">
+    <defs>
+        <style>
+            .cls-2{fill:#fb6d02}
+        </style>
+    </defs>
+    <path id="Path_25" fill="#fb8d04" d="M62.69 83.08l46.5-46.51a19.63 19.63 0 0 1 13.88-5.75h42.87l-109 109V97a19.62 19.62 0 0 1 5.75-13.92z" transform="translate(-56.94 -30.82)"/>
+    <path id="Path_26" d="M114 5l-5-5-5 5h10" class="cls-2"/>
+    <path id="Path_27" d="M5 104l-5 5 5 5v-10" class="cls-2"/>
+</svg>

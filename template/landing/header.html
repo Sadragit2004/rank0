@@ -1,0 +1,769 @@
+{% load render_partial %}
+{% load static %}
+
+<!-- نوار اطلاعات بالای صفحه -->
+<div class="top-bar d-none d-lg-block">
+
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-12 text-center">
+                <span class="contact-info">
+                    <i class="fas fa-phone-alt me-2"></i>
+                    شماره تماس: {{landing.mobileNumber}}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- هدر اصلی -->
+<header class="main-header">
+    <nav class="navbar">
+        <div class="container">
+            <!-- منوی دسکتاپ -->
+            <div class="desktop-menu d-none d-lg-flex">
+                <ul class="nav-menu">
+                    {% for menu_item in menu_items %}
+                        {% if menu_item.children %}
+                            <li class="nav-item has-dropdown">
+                                <a href="#" class="nav-link dropdown-toggle">
+                                    {{ menu_item.item.title }}
+                                    <i class="fas fa-chevron-down dropdown-icon"></i>
+                                </a>
+                                <div class="dropdown-menu">
+                                    <div class="dropdown-content">
+                                        {% for child in menu_item.children %}
+                                            <a href="{{ child.item.link }}" class="dropdown-link">
+                                                {{ child.item.title }}
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a href="{{ menu_item.item.link }}" class="nav-link">
+                                    {{ menu_item.item.title }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- لوگو -->
+            <div class="navbar-brand">
+                <a href="/" class="logo-link">
+                    <img src="{{ footer.logo.url }}" alt="{{ footer.logo_text|default:landing.title }}" class="site-logo">
+                </a>
+            </div>
+
+            <!-- دکمه منوی موبایل -->
+            <div class="mobile-menu-toggle d-lg-none">
+                <button class="menu-btn" id="mobileMenuBtn">
+                    <span class="menu-line"></span>
+                    <span class="menu-line"></span>
+                    <span class="menu-line"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- منوی موبایل -->
+    <div class="mobile-menu d-lg-none" id="mobileMenu">
+        <div class="mobile-menu-content">
+            <ul class="mobile-nav-menu">
+                {% for menu_item in menu_items %}
+                    {% if menu_item.children %}
+                        <li class="mobile-nav-item has-children">
+                            <a href="#" class="mobile-nav-link" data-toggle="submenu">
+                                {{ menu_item.item.title }}
+                                <i class="fas fa-plus submenu-icon"></i>
+                            </a>
+                            <ul class="mobile-submenu">
+                                {% for child in menu_item.children %}
+                                    <li>
+                                        <a href="{{ child.item.link }}" class="mobile-submenu-link">
+                                            {{ child.item.title }}
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="mobile-nav-item">
+                            <a href="{{ menu_item.item.link }}" class="mobile-nav-link">
+                                {{ menu_item.item.title }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</header>
+
+<style>
+/* ریست و متغیرهای CSS */
+:root {
+    --primary-color: #21d4fd;
+    --secondary-color: #b721ff;
+    --text-dark: #2c3e50;
+    --text-light: #7f8c8d;
+    --white: #ffffff;
+    --light-bg: #f8f9fa;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    --gradient: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --header-height: 80px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* نوار بالای صفحه */
+.top-bar {
+    background: var(--gradient);
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+}
+
+.top-bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+.contact-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+}
+
+/* هدر اصلی */
+.main-header {
+    background: var(--white);
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    transition: var(--transition);
+}
+
+.navbar {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+}
+
+/* لوگو */
+.navbar-brand {
+    flex: 0 0 auto;
+}
+
+.logo-link {
+    display: block;
+    transition: var(--transition);
+}
+
+.logo-link:hover {
+    transform: scale(1.05);
+}
+
+.site-logo {
+    height: 60px;
+    width: auto;
+    max-width: 250px;
+    object-fit: contain;
+    transition: var(--transition);
+}
+
+/* منوی دسکتاپ */
+.desktop-menu {
+    flex: 1;
+    justify-content: flex-start;
+    margin-left: 3rem;
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-item {
+    position: relative;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem;
+    color: var(--text-dark);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 15px;
+    position: relative;
+    transition: var(--transition);
+    border-radius: 8px;
+}
+
+.nav-link::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--gradient);
+    transform: translateX(-50%);
+    transition: var(--transition);
+}
+
+.nav-link:hover {
+    color: var(--primary-color);
+    background: rgba(33, 212, 253, 0.05);
+    text-decoration: none;
+}
+
+.nav-link:hover::before {
+    width: 80%;
+}
+
+.dropdown-icon {
+    font-size: 12px;
+    transition: var(--transition);
+}
+
+.has-dropdown:hover .dropdown-icon {
+    transform: rotate(180deg);
+}
+
+/* دراپ‌داون منو */
+.dropdown-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%) translateY(-10px);
+    transition: var(--transition);
+    min-width: 220px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.has-dropdown:hover .dropdown-menu,
+.has-dropdown:focus-within .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+}
+
+.dropdown-content {
+    padding: 1rem 0;
+}
+
+.dropdown-link {
+    display: block;
+    padding: 0.75rem 1.5rem;
+    color: var(--text-dark);
+    text-decoration: none;
+    font-size: 14px;
+    transition: var(--transition);
+    position: relative;
+}
+
+.dropdown-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 3px;
+    background: var(--gradient);
+    transform: scaleY(0);
+    transition: var(--transition);
+}
+
+.dropdown-link:hover {
+    background: rgba(33, 212, 253, 0.05);
+    color: var(--primary-color);
+    text-decoration: none;
+    padding-left: 2rem;
+}
+
+.dropdown-link:hover::before {
+    transform: scaleY(1);
+}
+
+/* دکمه منوی موبایل */
+.mobile-menu-toggle {
+    flex: 0 0 auto;
+}
+
+.menu-btn {
+    width: 40px;
+    height: 40px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    border-radius: 8px;
+    transition: var(--transition);
+}
+
+.menu-btn:hover {
+    background: rgba(33, 212, 253, 0.1);
+}
+
+.menu-line {
+    width: 24px;
+    height: 2px;
+    background: var(--text-dark);
+    transition: var(--transition);
+    border-radius: 2px;
+}
+
+.menu-btn.active .menu-line:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+    background: var(--primary-color);
+}
+
+.menu-btn.active .menu-line:nth-child(2) {
+    opacity: 0;
+}
+
+.menu-btn.active .menu-line:nth-child(3) {
+    transform: rotate(-45deg) translate(7px, -6px);
+    background: var(--primary-color);
+}
+
+/* منوی موبایل */
+.mobile-menu {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    width: 100%;
+    height: calc(100vh - var(--header-height));
+    background: var(--white);
+    transform: translateX(-100%);
+    transition: var(--transition);
+    overflow-y: auto;
+    z-index: 999;
+}
+
+.mobile-menu.active {
+    transform: translateX(0);
+}
+
+.mobile-menu-content {
+    padding: 2rem 0;
+}
+
+.mobile-nav-menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mobile-nav-item {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.mobile-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    color: var(--text-dark);
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition);
+    position: relative;
+}
+
+.mobile-nav-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background: var(--gradient);
+    transform: scaleY(0);
+    transition: var(--transition);
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link:focus {
+    background: rgba(33, 212, 253, 0.05);
+    color: var(--primary-color);
+    text-decoration: none;
+    padding-left: 2rem;
+}
+
+.mobile-nav-link:hover::before,
+.mobile-nav-link:focus::before {
+    transform: scaleY(1);
+}
+
+.submenu-icon {
+    font-size: 12px;
+    transition: var(--transition);
+}
+
+.mobile-nav-item.active .submenu-icon {
+    transform: rotate(45deg);
+    color: var(--primary-color);
+}
+
+/* ساب‌منوی موبایل */
+.mobile-submenu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--light-bg);
+    max-height: 0;
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.mobile-nav-item.active .mobile-submenu {
+    max-height: 500px;
+}
+
+.mobile-submenu-link {
+    display: block;
+    padding: 0.75rem 3rem;
+    color: var(--text-light);
+    text-decoration: none;
+    font-size: 14px;
+    transition: var(--transition);
+    position: relative;
+}
+
+.mobile-submenu-link::before {
+    content: '•';
+    position: absolute;
+    left: 2rem;
+    color: var(--primary-color);
+    font-size: 16px;
+}
+
+.mobile-submenu-link:hover,
+.mobile-submenu-link:focus {
+    background: var(--white);
+    color: var(--primary-color);
+    text-decoration: none;
+    padding-left: 3.5rem;
+}
+
+/* انیمیشن‌ها */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mobile-menu.active .mobile-nav-item {
+    animation: fadeInUp 0.3s ease forwards;
+}
+
+.mobile-menu.active .mobile-nav-item:nth-child(1) { animation-delay: 0.1s; }
+.mobile-menu.active .mobile-nav-item:nth-child(2) { animation-delay: 0.2s; }
+.mobile-menu.active .mobile-nav-item:nth-child(3) { animation-delay: 0.3s; }
+.mobile-menu.active .mobile-nav-item:nth-child(4) { animation-delay: 0.4s; }
+.mobile-menu.active .mobile-nav-item:nth-child(5) { animation-delay: 0.5s; }
+
+/* ریسپانسیو */
+@media (max-width: 768px) {
+    :root {
+        --header-height: 70px;
+    }
+
+    .site-logo {
+        height: 45px;
+    }
+
+    .mobile-menu-content {
+        padding: 1rem 0;
+    }
+
+    .mobile-nav-link {
+        padding: 0.875rem 1rem;
+    }
+
+    .mobile-submenu-link {
+        padding: 0.625rem 2.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .contact-info {
+        font-size: 12px;
+    }
+
+    .site-logo {
+        height: 40px;
+    }
+
+    .desktop-menu {
+        margin-left: 1rem;
+    }
+}
+
+/* حالت تیره (اختیاری) */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --text-dark: #ffffff;
+        --text-light: #b0b0b0;
+        --white: #1a1a1a;
+        --light-bg: #2a2a2a;
+        --shadow: 0 4px 20px rgba(255, 255, 255, 0.1);
+    }
+}
+
+/* بهبود عملکرد */
+.main-header {
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.dropdown-menu,
+.mobile-menu {
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // رویدادهای dropdown برای دسکتاپ
+    const dropdowns = document.querySelectorAll('.has-dropdown');
+
+    dropdowns.forEach(function(dropdown) {
+        const dropdownToggle = dropdown.querySelector('.dropdown-toggle');
+        const dropdownMenu = dropdown.querySelector('.dropdown-menu');
+
+        // رویداد hover برای دسکتاپ
+        if (window.innerWidth >= 992) {
+            dropdown.addEventListener('mouseenter', function() {
+                this.querySelector('.dropdown-menu').style.display = 'block';
+                setTimeout(() => {
+                    this.querySelector('.dropdown-menu').style.opacity = '1';
+                    this.querySelector('.dropdown-menu').style.visibility = 'visible';
+                    this.querySelector('.dropdown-menu').style.transform = 'translateX(-50%) translateY(0)';
+                }, 10);
+            });
+
+            dropdown.addEventListener('mouseleave', function() {
+                const menu = this.querySelector('.dropdown-menu');
+                menu.style.opacity = '0';
+                menu.style.visibility = 'hidden';
+                menu.style.transform = 'translateX(-50%) translateY(-10px)';
+                setTimeout(() => {
+                    menu.style.display = 'none';
+                }, 300);
+            });
+        }
+
+        // رویداد کلیک برای dropdown toggle
+        if (dropdownToggle) {
+            dropdownToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                if (window.innerWidth >= 992) {
+                    // در دسکتاپ فقط hover کار کند
+                    return false;
+                }
+            });
+        }
+    });
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const submenuToggles = document.querySelectorAll('[data-toggle="submenu"]');
+
+    // تابع باز/بسته کردن منوی موبایل
+    function toggleMobileMenu() {
+        mobileMenuBtn.classList.toggle('active');
+        mobileMenu.classList.toggle('active');
+
+        // جلوگیری از اسکرول صفحه هنگام باز بودن منو
+        if (mobileMenu.classList.contains('active')) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+    }
+
+    // رویداد کلیک دکمه منوی موبایل
+    if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+    }
+
+    // رویداد کلیک برای ساب‌منوها در موبایل
+    submenuToggles.forEach(function(toggle) {
+        toggle.addEventListener('click', function(e) {
+            e.preventDefault();
+
+            const parentItem = this.closest('.mobile-nav-item');
+            const isActive = parentItem.classList.contains('active');
+
+            // بستن سایر ساب‌منوها
+            document.querySelectorAll('.mobile-nav-item.active').forEach(function(item) {
+                if (item !== parentItem) {
+                    item.classList.remove('active');
+                }
+            });
+
+            // باز/بسته کردن ساب‌منوی فعلی
+            if (isActive) {
+                parentItem.classList.remove('active');
+            } else {
+                parentItem.classList.add('active');
+            }
+        });
+    });
+
+    // بستن منو هنگام کلیک خارج از آن
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.main-header')) {
+            if (mobileMenu.classList.contains('active')) {
+                toggleMobileMenu();
+            }
+        }
+    });
+
+    // بستن منو هنگام تغییر سایز صفحه به دسکتاپ
+    window.addEventListener('resize', function() {
+        if (window.innerWidth >= 992) {
+            if (mobileMenu.classList.contains('active')) {
+                toggleMobileMenu();
+            }
+
+            // بستن تمام ساب‌منوهای موبایل
+            document.querySelectorAll('.mobile-nav-item.active').forEach(function(item) {
+                item.classList.remove('active');
+            });
+        }
+    });
+
+    // اضافه کردن efect برای اسکرول
+    let lastScrollTop = 0;
+    const header = document.querySelector('.main-header');
+
+    window.addEventListener('scroll', function() {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+        if (scrollTop > lastScrollTop && scrollTop > 100) {
+            // اسکرول به پایین - مخفی کردن هدر
+            header.style.transform = 'translateY(-100%)';
+        } else {
+            // اسکرول به بالا - نمایش هدر
+            header.style.transform = 'translateY(0)';
+        }
+
+        lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+    }, { passive: true });
+
+    // اضافه کردن shadow هنگام اسکرول
+    window.addEventListener('scroll', function() {
+        if (window.scrollY > 50) {
+            header.style.boxShadow = '0 8px 30px rgba(0, 0, 0, 0.15)';
+        } else {
+            header.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.1)';
+        }
+    }, { passive: true });
+
+    // بهبود عملکرد انیمیشن‌ها
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    if (prefersReducedMotion.matches) {
+        // غیرفعال کردن انیمیشن‌ها برای کاربرانی که حرکت کمتر را ترجیح می‌دهند
+        const style = document.createElement('style');
+        style.textContent = `
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+});
+
+// تابع کمکی برای debounce
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Intersection Observer برای تشخیص موقعیت هدر
+const observerOptions = {
+    root: null,
+    rootMargin: '0px',
+    threshold: 0
+};
+
+const headerObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+        }
+    });
+}, observerOptions);
+
+// مشاهده هدر
+const headerElement = document.querySelector('.main-header');
+if (headerElement) {
+    headerObserver.observe(headerElement);
+}
+</script>

@@ -1,0 +1,613 @@
+<style>
+
+
+     :root {
+         --primary-color: {{ landing.color_theme }};
+        --secondary-color: #6c757d;
+        --success-color: #28a745;
+        --danger-color: #dc3545;
+        --light-color: #f8f9fa;
+        --dark-color: #343a40;
+        --text-color: #333;
+        --border-radius: 15px;
+        --box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        --font-family: 'Vazirmatn', sans-serif;
+    }
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: nowrap;
+    margin-bottom: 30px;
+}
+
+.btn-hero {
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border:1px solid;
+}
+
+@media (max-width: 400px) {
+    .btn-hero {
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+    .action-buttons {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 767px) {
+    .hero-title {
+        font-size: 18px !important;
+    }
+}
+</style>
+
+<section class="hero-section">
+    <div id="vanta-bg" class="hero-background"></div>
+    <div class="container hero-content-container">
+        <div class="row align-items-center">
+
+            <div class="col-lg-7 order-lg-1 order-2 text-content">
+                <h1 style='color:#333;' class="hero-title">{{ landing.title }}</h1>
+                <p class="hero-description">{{ landing.description|safe }}</p>
+
+                <div class="action-buttons">
+                    {% for button in buttons %}
+                    <a style='color:{{ landing.color_theme }};' href="{{ button.link }}"
+                       {% if button.follow_type == 'nofollow' %}rel="nofollow"{% endif %}
+                       class="btn-hero btn-primary">{{ button.title }}</a>
+                    {% endfor %}
+                    {% if landing.mobileNumber %}
+                    <a style='background-color:#fffff;' href="tel:{{ landing.mobileNumber }}" class="btn-hero btn-tertiary">تماس فوری</a>
+                    {% endif %}
+                </div>
+
+                <div class="social-media-icons">
+                    {% for social in social_medias %}
+                    <a href="{{ social.link }}" target="_blank" rel="noopener noreferrer">
+                        {% if social.icon %}
+                       {% autoescape off %}
+                        {{ social.icon }}
+                       {% endautoescape %}
+                        {% else %}
+                        {{ social.name }}
+                        {% endif %}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="col-lg-5 order-lg-2 order-1 media-content">
+                {% if landing.video %}
+                <!-- نمایش ویدیو -->
+                <div class="custom-video-promo-container">
+                    <div class="custom-video-thumb-wrapper">
+                        <video class="custom-video-thumbnail" controls>
+                            <source src="{{ media_url }}{{ landing.video }}" type="video/mp4">
+                            مرورگر شما از ویدیو پشتیبانی نمی‌کند.
+                        </video>
+                        <div class="custom-video-overlay">
+                            <div class="custom-play-btn-container">
+                                <button class="custom-video-play-btn video-play-trigger" aria-label="پخش ویدیو">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                            </div>
+                            <p class="custom-video-desc">ویدیو معرفی</p>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <!-- نمایش اسلایدر در صورت عدم وجود ویدیو -->
+                {% for slider in sliders %}
+                {% if slider.is_active and slider.slides.exists %}
+                <div class="custom-slider-container">
+                    <div class="slider-wrapper">
+                        <div class="slides-container" id="slider-{{ slider.id }}">
+                            {% for slide in slider.slides.all %}
+                            {% if slide.is_active %}
+                            <div class="slide {% if forloop.first %}active{% endif %}">
+                                {% if slide.image %}
+                                <img src="{{ media_url }}{{ slide.image }}" alt="{{ slide.title }}" class="slide-image">
+                                {% endif %}
+                                <div class="slide-content-overlay">
+                                    {% if slide.title %}
+                                    <h3 class="slide-title">{{ slide.title }}</h3>
+                                    {% endif %}
+                                    {% if slide.description %}
+                                    <p class="slide-description">{{ slide.description }}</p>
+                                    {% endif %}
+                                    {% if slide.button_text and slide.button_link %}
+                                    <a href="{{ slide.button_link }}" class="slide-btn">{{ slide.button_text }}</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        {% if slider.slides.count > 1 %}
+                        <!-- Navigation Arrows -->
+                        <button class="slider-nav prev" onclick="changeSlide('slider-{{ slider.id }}', -1)">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button class="slider-nav next" onclick="changeSlide('slider-{{ slider.id }}', 1)">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+
+                        <!-- Dots Indicator -->
+                        <div class="slider-dots">
+                            {% for slide in slider.slides.all %}
+                            {% if slide.is_active %}
+                            <button class="dot {% if forloop.first %}active{% endif %}"
+                                    onclick="currentSlide('slider-{{ slider.id }}', {{ forloop.counter }})"></button>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<style>
+    /* General Styles */
+    .hero-section {
+        position: relative;
+        padding: 60px 0;
+        color: #333;
+        overflow: hidden;
+    }
+
+    .hero-background {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+    }
+
+    .hero-content-container {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Text Content */
+    .text-content {
+        padding: 20px;
+    }
+
+    .hero-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 15px;
+        line-height: 1.3;
+    }
+
+    .hero-description {
+        font-size: 1rem;
+        color: #555;
+        margin-bottom: 30px;
+        line-height: 1.7;
+    }
+
+    /* Media Content */
+    .media-content {
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Video Styles */
+    .custom-video-promo-container {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        max-width: 500px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .custom-video-thumb-wrapper {
+        position: relative;
+        padding-top: 56.25%; /* 16:9 Aspect Ratio */
+    }
+
+    .custom-video-thumbnail {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .custom-video-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.4);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        opacity: 1;
+        transition: opacity 0.3s ease;
+    }
+
+    .custom-video-overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .custom-play-btn-container {
+        margin-bottom: 15px;
+    }
+
+    .custom-video-play-btn {
+        width: 70px;
+        height: 70px;
+        background: rgba(255,255,255,0.9);
+        border: none;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: {{ landing.color_theme }};
+        font-size: 24px;
+        transition: all 0.3s ease;
+        animation: pulse 2s infinite;
+        cursor: pointer;
+    }
+
+    .custom-video-play-btn:hover {
+        background:{{ landing.color_theme }};
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .custom-video-desc {
+        color: white;
+        font-size: 14px;
+        margin-top: 10px;
+    }
+
+    /* Slider Styles */
+    .custom-slider-container {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        max-width: 500px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .slider-wrapper {
+        position: relative;
+        padding-top: 56.25%; /* 16:9 Aspect Ratio */
+    }
+
+    .slides-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .slide {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity 0.5s ease-in-out;
+    }
+
+    .slide.active {
+        opacity: 1;
+    }
+
+    .slide-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .slide-content-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(transparent, rgba(0,0,0,0.7));
+        padding: 30px 20px 20px;
+        color: white;
+    }
+
+    .slide-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .slide-description {
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+        opacity: 0.9;
+    }
+
+    .slide-btn {
+        display: inline-block;
+        background: {{ landing.color_theme }};
+        color: white;
+        padding: 8px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: background 0.3s ease;
+    }
+
+    .slide-btn:hover {
+        background: {{ landing.color_theme }};
+        color: white;
+    }
+
+    /* Slider Navigation */
+    .slider-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0,0,0,0.5);
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: background 0.3s ease;
+        z-index: 2;
+    }
+
+    .slider-nav:hover {
+        background: rgba(0,0,0,0.8);
+    }
+
+    .slider-nav.prev {
+        left: 15px;
+    }
+
+    .slider-nav.next {
+        right: 15px;
+    }
+
+    /* Slider Dots */
+    .slider-dots {
+        position: absolute;
+        bottom: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
+        z-index: 2;
+    }
+
+    .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.5);
+        border: none;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .dot.active {
+        background: white;
+    }
+
+    /* Action Buttons */
+    <style>
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: nowrap;
+    margin-bottom: 30px;
+}
+
+.btn-hero {
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+     border:1px solid;
+}
+
+@media (max-width: 400px) {
+    .btn-hero {
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+    .action-buttons {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 767px) {
+    .hero-title {
+        font-size: 18px !important;
+    }
+}
+
+/* اضافه کردن استایل برای شبکه‌های اجتماعی */
+.social-media-icons {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+
+.social-media-icons a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background-color: #f5f5f5;
+    border-radius: 50%;
+    color: #333;
+    font-size: 18px;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.social-media-icons a:hover {
+    background-color: {{ landing.color_theme }};
+    color: white;
+    transform: translateY(-3px);
+}
+
+/* جلوگیری از بیرون زدن متن */
+.hero-title, .hero-description {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    hyphens: auto;
+}
+
+.hero-title {
+    line-height: 1.3;
+}
+
+.hero-description {
+    line-height: 1.6;
+}
+
+/* برای نمایش بهتر در موبایل */
+@media (max-width: 767px) {
+    .social-media-icons {
+        justify-content: center;
+    }
+
+    .hero-title, .hero-description {
+        text-align: center;
+    }
+}
+</style>
+
+<script>
+// Video Play Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const playBtns = document.querySelectorAll('.video-play-trigger');
+
+    playBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const container = this.closest('.custom-video-promo-container');
+            const video = container.querySelector('video');
+            const overlay = container.querySelector('.custom-video-overlay');
+
+            if (video) {
+                video.play();
+                overlay.classList.add('hidden');
+            }
+        });
+    });
+
+    // Reset overlay when video ends or paused
+    const videos = document.querySelectorAll('video');
+    videos.forEach(video => {
+        video.addEventListener('pause', function() {
+            const overlay = this.closest('.custom-video-promo-container').querySelector('.custom-video-overlay');
+            overlay.classList.remove('hidden');
+        });
+
+        video.addEventListener('ended', function() {
+            const overlay = this.closest('.custom-video-promo-container').querySelector('.custom-video-overlay');
+            overlay.classList.remove('hidden');
+        });
+    });
+});
+
+// Slider Functionality
+let slideIndexes = {};
+
+function changeSlide(sliderId, direction) {
+    if (!slideIndexes[sliderId]) slideIndexes[sliderId] = 0;
+
+    const container = document.getElementById(sliderId);
+    const slides = container.querySelectorAll('.slide');
+    const dots = container.parentElement.querySelectorAll('.dot');
+
+    slides[slideIndexes[sliderId]].classList.remove('active');
+    if (dots[slideIndexes[sliderId]]) dots[slideIndexes[sliderId]].classList.remove('active');
+
+    slideIndexes[sliderId] += direction;
+
+    if (slideIndexes[sliderId] >= slides.length) slideIndexes[sliderId] = 0;
+    if (slideIndexes[sliderId] < 0) slideIndexes[sliderId] = slides.length - 1;
+
+    slides[slideIndexes[sliderId]].classList.add('active');
+    if (dots[slideIndexes[sliderId]]) dots[slideIndexes[sliderId]].classList.add('active');
+}
+
+function currentSlide(sliderId, slideNum) {
+    if (!slideIndexes[sliderId]) slideIndexes[sliderId] = 0;
+
+    const container = document.getElementById(sliderId);
+    const slides = container.querySelectorAll('.slide');
+    const dots = container.parentElement.querySelectorAll('.dot');
+
+    slides[slideIndexes[sliderId]].classList.remove('active');
+    if (dots[slideIndexes[sliderId]]) dots[slideIndexes[sliderId]].classList.remove('active');
+
+    slideIndexes[sliderId] = slideNum - 1;
+
+    slides[slideIndexes[sliderId]].classList.add('active');
+    if (dots[slideIndexes[sliderId]]) dots[slideIndexes[sliderId]].classList.add('active');
+}
+
+// Auto-play slider (optional)
+document.addEventListener('DOMContentLoaded', function() {
+    const sliders = document.querySelectorAll('[id^="slider-"]');
+
+    sliders.forEach(slider => {
+        const sliderId = slider.id;
+        slideIndexes[sliderId] = 0;
+
+        // Auto-play every 5 seconds
+        setInterval(() => {
+            const slides = slider.querySelectorAll('.slide');
+            if (slides.length > 1) {
+                changeSlide(sliderId, 1);
+            }
+        }, 5000);
+    });
+});
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">

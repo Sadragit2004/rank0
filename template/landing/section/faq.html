@@ -1,0 +1,174 @@
+
+{% if faq_items %}
+<style>
+    /* --- Base Styles --- */
+    :root {
+        --faq-bg-color: #f7f8fc;
+        --faq-item-bg: #ffffff;
+        --faq-question-color: #1e2022;
+        --faq-answer-color: #586167;
+        --faq-border-color: #e9eaee;
+        --faq-accent-color:  {{ landing.color_theme }}; /* A professional blue */
+    }
+
+    /* --- FAQ Section --- */
+    .faq-section {
+       
+        padding: 80px 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* A clean, system font stack */
+        direction: rtl; /* For Persian language */
+    }
+
+    .faq-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .faq-section h2 {
+        text-align: center;
+        margin-bottom: 50px;
+        font-size: 2.8rem;
+        font-weight: 700;
+        color: var(--faq-question-color);
+    }
+
+    /* --- Individual FAQ Item --- */
+    .faq-item {
+        background-color: var(--faq-item-bg);
+        border: 1px solid var(--faq-border-color);
+        border-radius: 12px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        transition: box-shadow 0.3s ease;
+    }
+
+    .faq-item:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    /* --- FAQ Question (The clickable part) --- */
+    .faq-question {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        text-align: right;
+        padding: 20px 25px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--faq-question-color);
+        background: none;
+        border: none;
+        cursor: pointer;
+        transition: color 0.3s ease;
+    }
+
+    .faq-question:hover {
+        color: var(--faq-accent-color);
+    }
+
+    /* --- FAQ Icon (+ / x) --- */
+    .faq-icon {
+        font-size: 1.5rem;
+        font-weight: 300;
+        color: var(--faq-accent-color);
+        transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); /* Smooth rotation */
+    }
+
+    /* --- FAQ Answer (The hidden part) --- */
+    .faq-answer {
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        padding: 0 25px;
+        color: var(--faq-answer-color);
+        font-size: 1rem;
+        line-height: 1.7;
+        transition: max-height 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                    padding 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                    opacity 0.3s ease-in-out;
+    }
+
+    .faq-answer p:last-child {
+        margin-bottom: 0;
+    }
+
+    /* --- Active State (When an item is open) --- */
+    .faq-item.active .faq-question {
+        color: var(--faq-accent-color);
+    }
+
+    .faq-item.active .faq-icon {
+        transform: rotate(45deg);
+    }
+
+    .faq-item.active .faq-answer {
+        opacity: 1;
+        /* Padding is added when active for a smoother animation */
+        padding: 0 25px 25px 25px;
+    }
+</style>
+
+<section id="faq" class="faq-section">
+    <div class="faq-container">
+        <h2>سوالات متداول</h2>
+
+        <div class="faq-accordion">
+            {% for item in faq_items %}
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>{{ item.question }}</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    {# The |linebreaks filter respects new lines entered in the Django admin #}
+                    {{ item.answer|linebreaks }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const accordionItems = document.querySelectorAll('.faq-item');
+
+        accordionItems.forEach(item => {
+            const questionButton = item.querySelector('.faq-question');
+            const answerPanel = item.querySelector('.faq-answer');
+            const icon = questionButton.querySelector('.faq-icon');
+
+            questionButton.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+
+                // Optional: Close all other items when one is opened.
+                // Comment out the following 'if' block if you want multiple items to be open at once.
+                if (!isActive) {
+                    accordionItems.forEach(otherItem => {
+                        if (otherItem.classList.contains('active')) {
+                            otherItem.classList.remove('active');
+                            otherItem.querySelector('.faq-answer').style.maxHeight = null;
+                            otherItem.querySelector('.faq-icon').textContent = '+';
+                        }
+                    });
+                }
+
+                // Toggle the clicked item
+                item.classList.toggle('active');
+
+                if (item.classList.contains('active')) {
+                    // Set maxHeight to the element's scrollHeight to animate opening
+                    answerPanel.style.maxHeight = answerPanel.scrollHeight + 'px';
+                    icon.textContent = '×';
+                } else {
+                    // Set maxHeight to null to animate closing
+                    answerPanel.style.maxHeight = null;
+                    icon.textContent = '+';
+                }
+            });
+        });
+    });
+</script>
+{% endif %}

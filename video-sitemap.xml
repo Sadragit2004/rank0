@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+
+  <url>
+    <loc>https://rank0.ir/service/website-design/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://rank0.ir/media/images/service/85159138-f365-44c5-9cb6-a17520a46129website-design.png</video:thumbnail_loc>
+      <video:title><![CDATA[طراحی سایت در تبریز]]></video:title>
+      <video:description><![CDATA[سفارش طراحی سایت حرفه‌ای در تبریز همراه با سئو و امکانات کامل]]></video:description>
+      <video:content_loc>https://rank0.ir/media/video/service_video/e06f7b29-2f12-4712-b608-f4576719d575tabriz-dsien-video.mp4</video:content_loc>
+      <video:publication_date>2025-06-06T10:41:27.172437+00:00</video:publication_date>
+    </video:video>
+  </url>
+
+</urlset>

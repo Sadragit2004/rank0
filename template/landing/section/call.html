@@ -1,0 +1,271 @@
+
+<head>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color:{{ landing.color_theme }};
+
+            --whatsapp-color: #25D366;
+            --telegram-color: #0088cc;
+            --phone-color: #ff3b30;
+            --text-color: #fff;
+            --shadow-color: rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+
+
+        .floating-contact {
+            position: fixed;
+            top: 85%;
+            right: 20px;
+            transform: translateY(-50%);
+            z-index: 1000;
+        }
+
+        .contact-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 15px 0;
+            cursor: pointer;
+            box-shadow: 0 4px 10px var(--shadow-color);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .contact-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 15px var(--shadow-color);
+        }
+
+        .contact-button i {
+            font-size: 24px;
+        }
+
+        .contact-button.whatsapp {
+            background: var(--whatsapp-color);
+        }
+
+        .contact-button.telegram {
+            background: var(--telegram-color);
+        }
+
+        .contact-button.phone {
+            background: var(--phone-color);
+        }
+
+        .contact-button .tooltip {
+            position: absolute;
+            right: 70px;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: #333;
+            font-weight: 500;
+            box-shadow: 0 4px 10px var(--shadow-color);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .contact-button:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+            right: 75px;
+        }
+
+        .contact-button.pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(37, 211, 102, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+            }
+        }
+
+        .contact-form {
+            position: fixed;
+            bottom: 100px;
+            right: 90px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px var(--shadow-color);
+            width: 300px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+
+        .contact-form.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .contact-form h3 {
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+            text-align: center;
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .contact-form textarea {
+            height: 100px;
+            resize: none;
+        }
+
+        .contact-form button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .contact-form button:hover {
+            background: var(--secondary-color);
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px var(--shadow-color);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .notification.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @media (max-width: 768px) {
+            .floating-contact {
+                right: 10px;
+            }
+
+            .contact-button {
+                width: 50px;
+                height: 50px;
+            }
+
+            .contact-button i {
+                font-size: 20px;
+            }
+
+            .contact-form {
+                right: 70px;
+                width: 250px;
+            }
+        }
+    </style>
+
+    <div class="floating-contact">
+        <div class="contact-button whatsapp pulse" onclick="openWhatsApp()">
+            <i class="fab fa-whatsapp"></i>
+            <span class="tooltip">پیام در واتساپ</span>
+        </div>
+        <div class="contact-button telegram" onclick="openTelegram()">
+            <i class="fab fa-telegram"></i>
+            <span class="tooltip">پیام در تلگرام</span>
+        </div>
+        <div class="contact-button phone" onclick="callPhone()">
+            <i class="fas fa-phone"></i>
+            <span class="tooltip">تماس با ما</span>
+        </div>
+    </div>
+
+    <div class="contact-form" id="contactForm">
+        <h3>با ما در تماس باشید</h3>
+        <input type="text" placeholder="نام شما">
+        <input type="email" placeholder="ایمیل شما">
+        <textarea placeholder="پیام شما"></textarea>
+        <button onclick="sendMessage()">ارسال پیام</button>
+    </div>
+
+    <div class="notification" id="notification">
+        پیام شما با موفقیت ارسال شد!
+    </div>
+
+    <script>
+        // شماره تلفن - این مقدار باید از backend دریافت شود
+        const phoneNumber = "{{landing.mobileNumber}}";
+
+        function openWhatsApp() {
+            window.open(`https://wa.me/${phoneNumber}?text=سلام، من از وبسایت شما دیدم.`, '_blank');
+        }
+
+        function openTelegram() {
+            window.open(`https://t.me/${phoneNumber}`, '_blank');
+        }
+
+        function callPhone() {
+            window.location.href = `tel:${phoneNumber}`;
+        }
+
+        function showContactForm() {
+            document.getElementById('contactForm').classList.toggle('active');
+        }
+
+        function sendMessage() {
+            // در اینجا کد ارسال پیام به سرور قرار می گیرد
+            // برای نمونه، فقط نوتیفیکیشن نشان داده می شود
+            const notification = document.getElementById('notification');
+            notification.classList.add('active');
+
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 3000);
+        }
+
+        // برای نمایش فرم تماس در دسکتاپ
+        if (window.innerWidth > 768) {
+            document.querySelector('.contact-button.whatsapp').addEventListener('click', function(e) {
+                if (e.target !== this) return;
+                showContactForm();
+            });
+        }
+    </script>

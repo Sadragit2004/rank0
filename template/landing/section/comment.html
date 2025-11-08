@@ -1,0 +1,103 @@
+
+
+<section style='background-color: #ffff;' class="customer-comments">
+    <h2 class="comments-title">نظرات مشتریان رنک صفر</h2>
+    <div class="swiper-container">
+        <div class="swiper-wrapper">
+
+            {% for comment in reviews %}
+            <div class="swiper-slide">
+                <div class="comment-box">
+                    <div class="comment-header">
+                        {% if comment.profile_picture and comment.profile_picture.url %}
+                            <img src="{{ comment.profile_picture.url }}" alt="رضایت مشتری: {{ comment.fullname }}" class="profile-pic">
+                        {% else %}
+                            <img src="/static/images/default-avatar.png" alt="پروفایل پیش‌فرض" class="profile-pic">
+                        {% endif %}
+                        <div>
+                            <div class="fullname">{{ comment.fullname }}</div>
+                            <div class="rating-stars">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= comment.rating %}
+                                        ★
+                                    {% else %}
+                                        ☆
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="comment-body">
+                        <p class="comment-text">{{ comment.text }}</p>
+
+                        {% if comment.video_name and comment.video_name.url %}
+                            <div class="comment-video">
+                                <video controls preload="metadata" width="100%">
+                                    <source src="{{ comment.video_name.url }}" type="video/mp4">
+                                    مرورگر شما از تگ ویدیو پشتیبانی نمی‌کند.
+                                </video>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+        <div class="swiper-pagination"></div>
+    </div>
+</section>
+
+<script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var swiper = new Swiper('.swiper-container', {
+            slidesPerView: 1,
+            spaceBetween: 20,
+            loop: true,
+            centeredSlides: true,
+            grabCursor: true,
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+                dynamicBullets: true,
+            },
+            breakpoints: {
+                640: {
+                    slidesPerView: 1.5,
+                    spaceBetween: 20,
+                },
+                768: {
+                    slidesPerView: 2.2,
+                    spaceBetween: 25,
+                },
+                1024: {
+                    slidesPerView: 3,
+                    spaceBetween: 30,
+                },
+                1200: {
+                    slidesPerView: 3.5,
+                    spaceBetween: 35,
+                },
+            },
+            autoplay: {
+                delay: 5000,
+                disableOnInteraction: false,
+            },
+            keyboard: {
+                enabled: true,
+            },
+        });
+
+        // بهبود عملکرد ویدیوها در اسلایدر
+        const videos = document.querySelectorAll('video');
+        swiper.on('slideChange', function () {
+            videos.forEach(video => {
+                if (!video.paused) {
+                    video.pause();
+                }
+            });
+        });
+    });
+</script>

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نمونه کارها - سبک اینستاگرام</title>
+    <style>
+        :root {
+            --portfolio-bg: #fafafa;
+            --card-bg: #ffffff;
+            --card-border: #dbdbdb;
+            --text-color: #262626;
+            --title-color: #000000;
+            --link-color: #0095f6;
+            --link-hover-bg: #0077c6;
+            --active-filter-bg: #0095f6;
+            --active-filter-color: #ffffff;
+            --overlay-bg: rgba(0, 0, 0, 0.8);
+            --heart-color: #ed4956;
+        }
+
+        /* ریست استایل‌ها */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--portfolio-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* بخش نمونه کارها */
+        .portfolio-section {
+            padding: 40px 0;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .portfolio-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .portfolio-header h2 {
+            font-size: 28px;
+            font-weight: 300;
+            margin-bottom: 15px;
+            color: var(--title-color);
+        }
+
+        /* گرید اینستاگرامی */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 4px;
+            padding: 0 15px;
+        }
+
+        @media (min-width: 768px) {
+            .portfolio-grid {
+                gap: 28px;
+            }
+        }
+
+        .portfolio-item {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            cursor: pointer;
+            background-color: #efefef;
+            border-radius: 4px;
+        }
+
+        .portfolio-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .portfolio-item:hover img {
+            transform: scale(1.05);
+        }
+
+        /* افکت‌های hover اینستاگرامی */
+        .item-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--overlay-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .portfolio-item:hover .item-overlay {
+            opacity: 1;
+        }
+
+        .overlay-stats {
+            display: flex;
+            color: white;
+            font-weight: 600;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            margin: 0 12px;
+        }
+
+        .stat svg {
+            width: 18px;
+            height: 18px;
+            margin-left: 5px;
+            fill: white;
+        }
+
+        /* لودر */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loader-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0095f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* لایت باکس */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--overlay-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0s 0.3s;
+        }
+
+        .lightbox.show {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.3s ease;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            background: white;
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: auto;
+        }
+
+        @media (min-width: 768px) {
+            .lightbox-content {
+                flex-direction: row;
+                width: 80%;
+                height: 80%;
+                max-width: 1100px;
+            }
+        }
+
+        .lightbox-image {
+            flex: 2;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .lightbox-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .lightbox-details {
+            flex: 1;
+            padding: 16px;
+            background: white;
+            overflow-y: auto;
+            min-width: 300px;
+        }
+
+        .lightbox-header {
+            display: flex;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #efefef;
+            margin-bottom: 15px;
+        }
+
+        .lightbox-title {
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .lightbox-close {
+            position: fixed; /* تغییر به فیکس برای دسترسی راحت‌تر */
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 1010; /* بالاتر از بقیه */
+            font-size: 20px;
+        }
+
+        /* دکمه‌های ناوبری گالری - جدید */
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(40, 40, 40, 0.6);
+            color: white;
+            border: none;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 10px;
+            z-index: 1005;
+            user-select: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+        .lightbox-nav:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+        .lightbox-prev {
+            left: 20px;
+        }
+        .lightbox-next {
+            right: 20px;
+        }
+
+        .lightbox-description {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .lightbox-stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .lightbox-link a {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #0095f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .lightbox-link a:hover {
+            background-color: #0077c6;
+        }
+
+        /* انیمیشن بارگذاری */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .portfolio-item {
+            animation: fadeIn 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <section class="portfolio-section">
+        <div class="portfolio-header">
+            <h2>نمونه کارها</h2>
+        </div>
+
+        <div class="portfolio-grid" id="portfolio-grid">
+            {% for item in portfolio_items %}
+            <div class="portfolio-item" data-id="{{ item.id }}" data-description="{{ item.description }}" data-link="{{ item.link|default:'#' }}" data-link-title="{{ item.link_title|default:'مشاهده پروژه' }}">
+                <img src="{{ item.image.url }}" alt="{{ item.title }}">
+                <div class="item-overlay">
+                    <div class="overlay-stats">
+                        <div class="stat">
+                            <svg aria-label="پسندیدن" viewBox="0 0 48 48" width="20"><path d="M34.6 6.1c5.7 0 10.4 5.2 10.4 11.5 0 6.8-5.9 11-11.5 16S25 41.3 24 41.9c-1.1-.7-4.7-4-9.5-8.3-5.7-5-11.5-9.2-11.5-16C3 11.3 7.7 6.1 13.4 6.1c4.2 0 6.5 2 8.1 4.3 1.9 2.6 2.2 3.9 2.5 3.9.3 0 .6-1.3 2.5-3.9 1.6-2.3 3.9-4.3 8.1-4.3m0-3c-4.5 0-7.9 1.8-10.6 5.6-2.7-3.7-6.1-5.5-10.6-5.5C6 3.1 0 9.6 0 17.6c0 7.3 5.4 12 10.6 16.5.6.5 1.3 1.1 1.9 1.7l2.3 2c4.4 3.9 6.6 5.9 7.6 6.5.5.3 1.1.5 1.6.5.6 0 1.1-.2 1.6-.5 1-.6 2.8-2.2 7.8-6.8l2-1.8c.7-.6 1.3-1.2 2-1.7C42.7 29.6 48 25 48 17.6c0-8-6-14.5-13.4-14.5z"></path></svg>
+                            <span>{{ item.like }}</span>
+                        </div>
+                        <div class="stat">
+                            <svg aria-label="نظر" viewBox="0 0 48 48" width="20"><path d="M47.5 46.1l-2.8-11c1.8-3.3 2.8-7.1 2.8-11.1C47.5 11 37 .5 24 .5S.5 11 .5 24 11 47.5 24 47.5c4 0 7.8-1 11.1-2.8l11 2.8c.8.2 1.6-.6 1.4-1.4zm-3-22.1c0 4-1 7-2.6 10-.2.4-.3.9-.2 1.4l2.1 8.4-8.3-2.1c-.5-.1-1-.1-1.4.2-1.8 1-5.2 2.6-10 2.6-11.4 0-20.6-9.2-20.6-20.5S12.7 3.5 24 3.5 44.5 12.7 44.5 24z"></path></svg>
+                            <span>{{ item.comment }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if portfolio_items.has_next %}
+        <div class="loader" id="loader">
+            <div class="loader-spinner"></div>
+            <p>در حال بارگذاری نمونه کارهای بیشتر...</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-content">
+            <div class="lightbox-image">
+                <img src="" alt="" id="lightbox-img">
+            </div>
+            <div class="lightbox-details">
+                <div class="lightbox-header">
+                    <div class="lightbox-title" id="lightbox-title"></div>
+                </div>
+                <div class="lightbox-description" id="lightbox-description"></div>
+                <div class="lightbox-stats" id="lightbox-stats"></div>
+                <div class="lightbox-link" id="lightbox-link"></div>
+            </div>
+        </div>
+        <button class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="نمونه کار قبلی">&#10094;</button>
+        <button class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="نمونه کار بعدی">&#10095;</button>
+        <div class="lightbox-close" id="lightbox-close">×</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const portfolioGrid = document.getElementById('portfolio-grid');
+            const loader = document.getElementById('loader');
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const lightboxTitle = document.getElementById('lightbox-title');
+            const lightboxDescription = document.getElementById('lightbox-description');
+            const lightboxStats = document.getElementById('lightbox-stats');
+            const lightboxLink = document.getElementById('lightbox-link');
+            const lightboxClose = document.getElementById('lightbox-close');
+            const lightboxPrev = document.getElementById('lightbox-prev'); // جدید
+            const lightboxNext = document.getElementById('lightbox-next'); // جدید
+
+            let isLoading = false;
+            let currentPage = 2; // صفحه اول از قبل لود شده
+            let allItemsLoaded = {% if portfolio_items.has_next %}false{% else %}true{% endif %};
+
+            let galleryItems = [];
+            let currentIndex = 0;
+
+            // تابع برای آپدیت محتوای لایت‌باکس
+            function updateLightboxContent(index) {
+                // مدیریت چرخش در گالری
+                if (index >= galleryItems.length) {
+                    index = 0;
+                }
+                if (index < 0) {
+                    index = galleryItems.length - 1;
+                }
+                currentIndex = index;
+
+                const item = galleryItems[currentIndex];
+                if (!item) return;
+
+                lightboxImg.src = item.image;
+                lightboxImg.alt = item.title;
+                lightboxTitle.textContent = item.title;
+                lightboxDescription.innerHTML = `<p>${item.description}</p>`;
+
+                lightboxStats.innerHTML = `
+                    <div class="stat">
+                        <svg aria-label="پسندیدن" viewBox="0 0 48 48" width="20"><path d="M34.6 6.1c5.7 0 10.4 5.2 10.4 11.5 0 6.8-5.9 11-11.5 16S25 41.3 24 41.9c-1.1-.7-4.7-4-9.5-8.3-5.7-5-11.5-9.2-11.5-16C3 11.3 7.7 6.1 13.4 6.1c4.2 0 6.5 2 8.1 4.3 1.9 2.6 2.2 3.9 2.5 3.9.3 0 .6-1.3 2.5-3.9 1.6-2.3 3.9-4.3 8.1-4.3m0-3c-4.5 0-7.9 1.8-10.6 5.6-2.7-3.7-6.1-5.5-10.6-5.5C6 3.1 0 9.6 0 17.6c0 7.3 5.4 12 10.6 16.5.6.5 1.3 1.1 1.9 1.7l2.3 2c4.4 3.9 6.6 5.9 7.6 6.5.5.3 1.1.5 1.6.5.6 0 1.1-.2 1.6-.5 1-.6 2.8-2.2 7.8-6.8l2-1.8c.7-.6 1.3-1.2 2-1.7C42.7 29.6 48 25 48 17.6c0-8-6-14.5-13.4-14.5z"></path></svg>
+                        <span>${item.like} پسندیدن</span>
+                    </div>
+                    <div class="stat">
+                        <svg aria-label="نظر" viewBox="0 0 48 48" width="20"><path d="M47.5 46.1l-2.8-11c1.8-3.3 2.8-7.1 2.8-11.1C47.5 11 37 .5 24 .5S.5 11 .5 24 11 47.5 24 47.5c4 0 7.8-1 11.1-2.8l11 2.8c.8.2 1.6-.6 1.4-1.4zm-3-22.1c0 4-1 7-2.6 10-.2.4-.3.9-.2 1.4l2.1 8.4-8.3-2.1c-.5-.1-1-.1-1.4.2-1.8 1-5.2 2.6-10 2.6-11.4 0-20.6-9.2-20.6-20.5S12.7 3.5 24 3.5 44.5 12.7 44.5 24z"></path></svg>
+                        <span>${item.comment} نظر</span>
+                    </div>
+                `;
+
+                lightboxLink.innerHTML = (item.link && item.link !== '#') ?
+                    `<a href="${item.link}" target="_blank" class="project-link">${item.link_title}</a>` : '';
+            }
+
+            // باز کردن لایت‌باکس با استفاده از Event Delegation
+            portfolioGrid.addEventListener('click', (e) => {
+                const clickedItem = e.target.closest('.portfolio-item');
+                if (!clickedItem) return;
+
+                const allItemsOnPage = document.querySelectorAll('.portfolio-item');
+                galleryItems = Array.from(allItemsOnPage).map(el => ({
+                    title: el.querySelector('img').alt,
+                    image: el.querySelector('img').src,
+                    description: el.dataset.description,
+                    like: el.querySelector('.stat:first-child span').textContent,
+                    comment: el.querySelector('.stat:last-child span').textContent,
+                    link: el.dataset.link,
+                    link_title: el.dataset.linkTitle
+                }));
+
+                const clickedIndex = Array.from(allItemsOnPage).indexOf(clickedItem);
+
+                updateLightboxContent(clickedIndex);
+                lightbox.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            });
+
+            // رویدادهای ناوبری
+            lightboxNext.addEventListener('click', () => updateLightboxContent(currentIndex + 1));
+            lightboxPrev.addEventListener('click', () => updateLightboxContent(currentIndex - 1));
+
+            // بستن لایت‌باکس
+            function closeLightbox() {
+                lightbox.classList.remove('show');
+                document.body.style.overflow = 'auto';
+            }
+
+            lightboxClose.addEventListener('click', closeLightbox);
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox) {
+                    closeLightbox();
+                }
+            });
+
+            // مدیریت کلیدهای کیبورد
+            document.addEventListener('keydown', (e) => {
+                if (lightbox.classList.contains('show')) {
+                    if (e.key === 'Escape') {
+                        closeLightbox();
+                    }
+                    if (e.key === 'ArrowRight') {
+                        updateLightboxContent(currentIndex + 1);
+                    }
+                    if (e.key === 'ArrowLeft') {
+                        updateLightboxContent(currentIndex - 1);
+                    }
+                }
+            });
+
+            // مشاهده اسکرول برای بارگذاری بی‌نهایت
+            window.addEventListener('scroll', () => {
+                if (isLoading || allItemsLoaded) return;
+                const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+                if (scrollTop + clientHeight >= scrollHeight - 200) {
+                    loadMoreItems();
+                }
+            });
+
+            // تابع بارگذاری نمونه کارهای بیشتر
+            function loadMoreItems() {
+                isLoading = true;
+                if (loader) loader.style.display = 'block';
+
+                fetch(`?page=${currentPage}`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.has_next) {
+                        currentPage++;
+                    } else {
+                        allItemsLoaded = true;
+                        if(loader) loader.style.display = 'none';
+                    }
+
+                    const fragment = document.createDocumentFragment();
+                    data.items.forEach(item => {
+                        const portfolioItem = createPortfolioItem(item);
+                        fragment.appendChild(portfolioItem);
+                    });
+                    portfolioGrid.appendChild(fragment);
+
+                    isLoading = false;
+                    if (loader && !allItemsLoaded) loader.style.display = 'none';
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    isLoading = false;
+                    if (loader) loader.style.display = 'none';
+                });
+            }
+
+            // تابع ایجاد المان نمونه کار
+            function createPortfolioItem(item) {
+                const portfolioItem = document.createElement('div');
+                portfolioItem.className = 'portfolio-item';
+                portfolioItem.dataset.id = item.id;
+                portfolioItem.dataset.description = item.description;
+                portfolioItem.dataset.link = item.link || '#';
+                portfolioItem.dataset.linkTitle = item.link_title || 'مشاهده پروژه';
+
+                portfolioItem.innerHTML = `
+                    <img src="${item.image}" alt="${item.title}">
+                    <div class="item-overlay">
+                        <div class="overlay-stats">
+                            <div class="stat">
+                                <svg aria-label="پسندیدن" viewBox="0 0 48 48" width="20"><path d="M34.6 6.1c5.7 0 10.4 5.2 10.4 11.5 0 6.8-5.9 11-11.5 16S25 41.3 24 41.9c-1.1-.7-4.7-4-9.5-8.3-5.7-5-11.5-9.2-11.5-16C3 11.3 7.7 6.1 13.4 6.1c4.2 0 6.5 2 8.1 4.3 1.9 2.6 2.2 3.9 2.5 3.9.3 0 .6-1.3 2.5-3.9 1.6-2.3 3.9-4.3 8.1-4.3m0-3c-4.5 0-7.9 1.8-10.6 5.6-2.7-3.7-6.1-5.5-10.6-5.5C6 3.1 0 9.6 0 17.6c0 7.3 5.4 12 10.6 16.5.6.5 1.3 1.1 1.9 1.7l2.3 2c4.4 3.9 6.6 5.9 7.6 6.5.5.3 1.1.5 1.6.5.6 0 1.1-.2 1.6-.5 1-.6 2.8-2.2 7.8-6.8l2-1.8c.7-.6 1.3-1.2 2-1.7C42.7 29.6 48 25 48 17.6c0-8-6-14.5-13.4-14.5z"></path></svg>
+                                <span>${item.like}</span>
+                            </div>
+                            <div class="stat">
+                                <svg aria-label="نظر" viewBox="0 0 48 48" width="20"><path d="M47.5 46.1l-2.8-11c1.8-3.3 2.8-7.1 2.8-11.1C47.5 11 37 .5 24 .5S.5 11 .5 24 11 47.5 24 47.5c4 0 7.8-1 11.1-2.8l11 2.8c.8.2 1.6-.6 1.4-1.4zm-3-22.1c0 4-1 7-2.6 10-.2.4-.3.9-.2 1.4l2.1 8.4-8.3-2.1c-.5-.1-1-.1-1.4.2-1.8 1-5.2 2.6-10 2.6-11.4 0-20.6-9.2-20.6-20.5S12.7 3.5 24 3.5 44.5 12.7 44.5 24z"></path></svg>
+                                <span>${item.comment}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return portfolioItem;
+            }
+        });
+    </script>
+</body>
+</html>

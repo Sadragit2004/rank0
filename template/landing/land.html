@@ -1,0 +1,165 @@
+{% extends "landing_template.html" %}
+
+{% load static %}
+{% load humanize %}
+
+{% block meta1 %}
+    <meta name="enamad" content="9992550" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-title" content="{{ request.build_absolute_uri }}">
+    <meta name="application-name" content="{{ request.build_absolute_uri }}">
+    <link rel="alternate" href="{{ request.build_absolute_uri }}" hreflang="fa-IR" />
+    <meta name="msapplication-TileColor" content="#358597">
+    <link rel="apple-touch-icon" sizes="512x512" href="{{media_url}}{{landing.logoorg}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{media_url}}{{landing.logoorg}}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{media_url}}{{landing.logoorg}}">
+    <link rel="shortcut icon" href="{{media_url}}{{landing.logoorg}}">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:type" content="website" />
+    <title>{{landing.meta_title}}</title>
+    <meta name="description" content="{{meta.description}}"/>
+    {% if landing.index == True %}
+        <meta name="robots" content="follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large"/>
+    {% else %}
+        <meta name="robots" content="nofollow, noindex, max-snippet:-1, max-video-preview:-1, max-image-preview:large"/>
+    {% endif %}
+
+    <meta property="og:title" content="{{landing.meta_title}}" />
+    <meta property="og:description" content="{{landing.meta_description}}" />
+    <meta property="og:site_name" content="{{landing.site_name}}" />
+    <meta property="og:updated_time" content="{{landing.updated_at}}" />
+    <meta property="og:image" content="{{landing.og_image}}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{landing.alt}}" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="article:published_time" content="{{landing.created_at}}" />
+    <meta property="article:modified_time" content="{{landing.updated_at}}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{landing.meta_title}}" />
+    <meta name="twitter:description" content="{{landing.description}}" />
+
+    <meta name="twitter:label1" content="Written by" />
+    <meta name="twitter:data1" content="صدرا ابادکار" />
+    <meta name="twitter:label2" content="Time to read" />
+    <meta name="twitter:data2" content="کمتر از یک دقیقه" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "{{ landing.page_title }}",
+      "description": "{{ landing.description }}",
+      "url": "{{ request.build_absolute_uri }}",
+      "inLanguage": "fa",
+      "datePublished": "{{ landing.created_at }}",
+      "dateModified": "{{ landing.updated_at }}",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "{{ landing.site_name }}",
+        "url": "{{ request.build_absolute_uri }}"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "صدرا ابادکار"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "{{ landing.og_image }}",
+        "width": "1200",
+        "height": "630",
+        "caption": "{{ landing.alt }}"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "{{ landing.site_name }}",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "{{media_url}}{{landing.logoorg}}",
+          "width": "600",
+          "height": "60"
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "{{ request.build_absolute_uri }}"
+      },
+      "organization": {
+        "@type": "Organization",
+        "name": "{{ meta.site_name }}",
+        "url": "{{ request.build_absolute_uri }}",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "{{media_url}}{{landing.logoorg}}",
+          "width": "600",
+          "height": "60"
+        }
+      }
+    }
+    </script>
+
+    <!-- AOS Library -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+{% endblock meta1 %}
+
+{% block content %}
+
+{% load render_partial %}
+
+{# اگر نوع لندینگ موزیک است، فقط بخش موزیک نمایش داده شود #}
+{% if landing.types == 'music' %}
+    <div id="music-section" data-aos="fade-up" data-aos-duration="1000">
+        {% include "landing/section/music.html" %}
+    </div>
+{% else %}
+    {# برای سایر انواع لندینگ، سکشن‌های معمولی نمایش داده شوند #}
+    {% for section in sections %}
+        <div id="{{ section.section_type }}-section" data-aos="fade-up" data-aos-duration="1000">
+            {% if section.section_type == "slider" %}
+                {% include "landing/section/slider.html" %}
+            {% elif section.section_type == "plan" %}
+                {% include "landing/section/plan.html" %}
+            {% elif section.section_type == "comment" %}
+                {% include "landing/section/comment.html" %}
+            {% elif section.section_type == "faq" %}
+                {% include "landing/section/faq.html" %}
+            {% elif section.section_type == "horizontal_boxes" %}
+                {% include "landing/section/horizontal_boxes.html" %}
+            {% elif section.section_type == "portfolio_items" %}
+                {% include "landing/section/portfolio_items.html" %}
+            {% elif section.section_type == "tm" %}
+                {% include "landing/section/tm.html" %}
+            {% elif section.section_type == "dynamic_boxes" %}
+                {% include "landing/section/dynamic_boxes.html" %}
+            {% elif section.section_type == "brand" %}
+                {% include "landing/section/brand.html" %}
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<!-- AOS Script -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script>
+  AOS.init();
+</script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener("click", function (e) {
+      e.preventDefault();
+      let target = document.querySelector(this.getAttribute("href"));
+      if (target) {
+        target.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      }
+    });
+  });
+});
+</script>
+{% endblock content %}

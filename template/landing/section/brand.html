@@ -1,0 +1,64 @@
+{% load static %}
+
+<section class="relative bg-gradient-to-br from-gray-50 to-gray-100 py-12">
+  <div class="container mx-auto px-4">
+    <!-- Title -->
+    <div class="mb-10 text-center">
+      <h2 class="text-3xl font-extrabold text-gray-800 sm:text-4xl">
+        برندها و مشتریان ما
+      </h2>
+      <p class="mt-3 text-lg text-gray-500">
+        افتخار همکاری با برندهای معتبر و ارزشمند
+      </p>
+    </div>
+
+    <!-- Swiper Container -->
+    <div class="swiper partner-swiper">
+      <div class="swiper-wrapper">
+        {% for partner in partners %}
+        <div class="swiper-slide">
+          <a href="{{ partner.link }}" target="_blank" rel="noopener noreferrer"
+             class="group relative flex h-40 items-center justify-center rounded-2xl bg-white p-6 shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl">
+
+            <!-- Logo -->
+            <img src="{{ partner.logo.url }}" alt="{{ partner.name }}"
+                 class="max-h-20 w-auto object-contain transition-transform duration-300 group-hover:scale-110" />
+
+            <!-- Tooltip -->
+            <span class="absolute -bottom-10 left-1/2 -translate-x-1/2 scale-0 rounded-md bg-gray-900 px-3 py-1 text-sm text-white opacity-0 shadow-lg transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
+              {{ partner.name }}
+            </span>
+          </a>
+        </div>
+        {% empty %}
+        <p class="col-span-full text-center text-gray-500">هیچ برندی ثبت نشده است.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Swiper CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+<!-- Swiper JS -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+  const partnerSwiper = new Swiper('.partner-swiper', {
+    slidesPerView: 2,
+    spaceBetween: 20,
+    loop: true,
+    autoplay: {
+      delay: 2000,
+      disableOnInteraction: false,
+    },
+    breakpoints: {
+      640: { slidesPerView: 3 },
+      768: { slidesPerView: 4 },
+      1024: { slidesPerView: 5 },
+    },
+    speed: 800,
+    grabCursor: true,
+  });
+</script>
